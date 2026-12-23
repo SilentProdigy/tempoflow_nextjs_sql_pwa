@@ -1,0 +1,35 @@
+{
+  "name": "tempoflow-nextjs-sql-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first, no-auth personal freelancer project/task/time manager PWA built with Next.js and local SQLite (sql.js WASM + IndexedDB).",
+  "scripts": {
+    "postinstall": "node scripts/copy-sql-wasm.mjs",
+    "predev": "node scripts/copy-sql-wasm.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/copy-sql-wasm.mjs",
+    "build": "next build",
+    "start": "npx serve out",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "lucide-react": "^0.460.0",
+    "next": "14.2.18",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sql.js": "^1.12.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@types/node": "^20.17.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/sql.js": "^1.4.9",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
+  }
+}
