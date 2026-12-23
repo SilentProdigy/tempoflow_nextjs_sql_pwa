@@ -7,6 +7,7 @@ import {
   Clock,
   Database,
   Home,
+  LogOut,
   Plus,
   Settings,
   Square,
@@ -25,6 +26,7 @@ import {
   WorkspaceSnapshot,
 } from "@/types/models";
 import {
+  clearAllDataDb,
   deleteProjectDb,
   deleteTaskDb,
   deleteTimeLogDb,
@@ -33,6 +35,7 @@ import {
   loadSnapshot,
   markAllLogsBilledDb,
   resetAllToDemoDb,
+  setActiveDbUser,
   setActiveTimerDb,
   toggleFocusBlockDb,
   toggleSubtaskDb,
@@ -44,6 +47,8 @@ import {
   upsertTimeLogDb,
 } from "@/lib/db";
 import { buildLogsCsv, downloadBlob, formatClock, todayISO, uid } from "@/lib/utils";
+import { SessionUser, getActiveSession, hasAnyLocalAccount, logoutLocalAccount } from "@/lib/auth";
+import AuthScreen from "./AuthScreen";
 import TodayView from "./TodayView";
 import ProjectsView from "./ProjectsView";
 import TasksView from "./TasksView";
@@ -59,6 +64,9 @@ import {
 } from "./Modals";
 
 export default function TempoFlowApp() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [hasAccounts, setHasAccounts] = useState(false);
+  const [sessionUser, setSessionUser] = useState<SessionUser | null>(null);
   const [snapshot, setSnapshot] = useState<WorkspaceSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<NavTab>("today");
@@ -104,11 +112,21 @@ export default function TempoFlowApp() {
     window.addEventListener("online", syncNet);
     window.addEventListener("offline", syncNet);
 
-    loadSnapshot()
-      .then((snap) => setSnapshot(snap))
+    Promise.all([getActiveSession(), hasAnyLocalAccount()])
+      .then(async ([session, anyAcc]) => {
+        setHasAccounts(anyAcc);
+        if (session) {
+          setSessionUser(session);
+          setActiveDbUser(session.id);
+          const snap = await loadSnapshot();
+          setSnapshot(snap);
+        }
+        setAuthChecked(true);
+      })
       .catch((err) => {
         console.error(err);
-        setError("Could not initialize local SQLite (sql-wasm.wasm). Ensure npm install / build ran.");
+        setError("Could not initialize local auth / SQLite (sql-wasm.wasm).");
+        setAuthChecked(true);
       });
 
     return () => {
@@ -243,6 +261,51 @@ export default function TempoFlowApp() {
     }
   };
 
+  const handleAuthenticated = async (user: SessionUser) => {
+    setSessionUser(user);
+    setHasAccounts(true);
+    setSnapshot(null);
+    setError(null);
+    setActiveDbUser(user.id);
+    try {
+      const snap = await loadSnapshot();
+      setSnapshot(snap);
+      setTab("today");
+      flash(`Welcome, ${user.name}`);
+    } catch (err) {
+      console.error(err);
+      setError("Could not open your local SQLite workspace.");
+    }
+  };
+
+  const handleSignOut = async () => {
+    await logoutLocalAccount();
+    setShowSettings(false);
+    setSessionUser(null);
+    setSnapshot(null);
+    flash("Signed out");
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-100">
+        <div className="flex items-center gap-2.5 rounded-2xl bg-white px-5 py-3 shadow-sm">
+          <Database className="h-4 w-4 animate-pulse text-indigo-600" />
+          <span className="text-xs font-semibold text-slate-700">Checking local session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!sessionUser) {
+    return (
+      <AuthScreen
+        defaultMode={hasAccounts ? "login" : "register"}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
   if (error) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6">
@@ -298,7 +361,7 @@ export default function TempoFlowApp() {
                   SQL
                 </span>
               </div>
-              <p className="text-[10px] font-medium text-slate-400">Offline · Local SQLite</p>
+              <p className="truncate text-[10px] font-medium text-slate-400">{sessionUser.name} · Local SQL</p>
             </div>
           </div>
 
@@ -369,13 +432,22 @@ export default function TempoFlowApp() {
             </div>
           )}
 
-          <button
-            onClick={() => setShowSettings(true)}
-            className="flex w-full items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            <Settings className="h-4 w-4 text-slate-500" />
-            Settings &amp; SQLite
-          </button>
+          <div className="flex gap-1.5">
+            <button
+              onClick={() => setShowSettings(true)}
+              className="flex flex-1 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              <Settings className="h-4 w-4 text-slate-500" />
+              Settings
+            </button>
+            <button
+              onClick={handleSignOut}
+              title="Sign Out"
+              className="flex items-center justify-center rounded-xl border border-slate-200 px-2.5 py-2.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -400,16 +472,25 @@ export default function TempoFlowApp() {
                   </span>
                 )}
               </div>
-              <p className="text-[10px] font-medium text-slate-400">Personal · Local SQLite · No Auth</p>
+              <p className="truncate text-[10px] font-medium text-slate-400">{sessionUser.name} · Local SQLite</p>
             </div>
           </div>
-          <button
-            onClick={() => setShowSettings(true)}
-            className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
-            title="Settings & SQLite Backup"
-          >
-            <Settings className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setShowSettings(true)}
+              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+              title="Settings & SQLite Backup"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+            <button
+              onClick={handleSignOut}
+              className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+              title="Sign Out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </header>
 
         <main
@@ -642,6 +723,9 @@ export default function TempoFlowApp() {
       {showSettings && (
         <SettingsModal
           snapshot={snapshot}
+          userName={sessionUser.name}
+          userEmail={sessionUser.email}
+          onSignOut={handleSignOut}
           onSaveSettings={async (s: AppSettings) => {
             const next = await updateSettingsDb(s);
             setSnapshot(next);
@@ -656,7 +740,13 @@ export default function TempoFlowApp() {
             const next = await resetAllToDemoDb();
             setSnapshot(next);
             setShowSettings(false);
-            flash("SQLite reset to demo data");
+            flash("Demo data loaded");
+          }}
+          onClearAll={async () => {
+            const next = await clearAllDataDb();
+            setSnapshot(next);
+            setShowSettings(false);
+            flash("All account data cleared");
           }}
           onClose={() => setShowSettings(false)}
         />

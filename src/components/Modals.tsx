@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Check, Copy, Database, Download, Plus, RotateCcw, Trash2, Upload, X } from "lucide-react";
+import { Check, Copy, Database, Download, LogOut, Plus, RotateCcw, Trash2, Upload, X } from "lucide-react";
 import {
   AppSettings,
   BillingType,
@@ -945,21 +945,29 @@ export function InvoiceModal({
 /* ---------------- SETTINGS & LOCAL SQL MODAL ---------------- */
 export function SettingsModal({
   snapshot,
+  userName,
+  userEmail,
+  onSignOut,
   onSaveSettings,
   onExportCsv,
   onExportJson,
   onExportSqlite,
   onImportSqlite,
   onResetDemo,
+  onClearAll,
   onClose,
 }: {
   snapshot: WorkspaceSnapshot;
+  userName: string;
+  userEmail: string;
+  onSignOut: () => void;
   onSaveSettings: (settings: AppSettings) => void;
   onExportCsv: () => void;
   onExportJson: () => void;
   onExportSqlite: () => void;
   onImportSqlite: (file: File) => void;
   onResetDemo: () => void;
+  onClearAll: () => void;
   onClose: () => void;
 }) {
   const [dailyCap, setDailyCap] = useState(String(snapshot.settings.dailyCapacityHours));
@@ -986,14 +994,25 @@ export function SettingsModal({
     <ModalSheet title="Settings & Local SQLite" onClose={onClose}>
       <form onSubmit={save} className="space-y-4">
         <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-indigo-800">
-            <Database className="h-4 w-4" />
-            tempoflow_local.db (No Auth · Offline WASM)
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-800">
+                <Database className="h-4 w-4 shrink-0" />
+                <span className="truncate">{userName} ({userEmail})</span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-indigo-700/80">
+                Isolated local SQLite · {counts.projects} projects · {counts.tasks} tasks · {counts.timeLogs} logs
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="flex shrink-0 items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100"
+            >
+              <LogOut className="h-3 w-3" />
+              Sign Out
+            </button>
           </div>
-          <p className="mt-1 text-[11px] text-indigo-700/80">
-            {counts.projects} projects · {counts.tasks} tasks · {counts.subtasks} subtasks ·{" "}
-            {counts.timeLogs} logs · {counts.focusBlocks} blocks
-          </p>
         </div>
 
         <div className="grid grid-cols-3 gap-2">
@@ -1104,16 +1123,28 @@ export function SettingsModal({
               Download JSON
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (confirm("Reset local SQLite database to fresh demo data?")) onResetDemo();
-            }}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-600"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset SQLite to Demo Data
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm("Replace this account's data with sample demo data?")) onResetDemo();
+              }}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 py-2 text-xs font-semibold text-amber-700"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Load Demo Data
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (confirm("Delete ALL projects, tasks, and logs for this account?")) onClearAll();
+              }}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-600"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear All Data
+            </button>
+          </div>
         </div>
       </form>
     </ModalSheet>

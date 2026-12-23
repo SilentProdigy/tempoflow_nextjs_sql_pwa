@@ -60,10 +60,25 @@ import { addDaysISO, todayISO, uid } from "./utils";
 
 const IDB_NAME = "tempoflow_local_sql_v1";
 const IDB_STORE = "sqlite_file";
-const IDB_KEY = "tempoflow_local.db";
-
+let activeUserId = "default";
 let dbPromise: Promise<Database> | null = null;
 let dbInstance: Database | null = null;
+
+function currentDbKey(): string {
+  return `tempoflow_local_${activeUserId}.db`;
+}
+
+export function setActiveDbUser(userId: string) {
+  if (activeUserId === userId && dbInstance) return;
+  if (dbInstance) {
+    try {
+      dbInstance.close();
+    } catch {}
+    dbInstance = null;
+  }
+  dbPromise = null;
+  activeUserId = userId;
+}
 
 function openIdb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -83,7 +98,7 @@ async function readDbBytes(): Promise<Uint8Array | null> {
     const idb = await openIdb();
     return new Promise((resolve, reject) => {
       const tx = idb.transaction(IDB_STORE, "readonly");
-      const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      const req = tx.objectStore(IDB_STORE).get(currentDbKey());
       req.onsuccess = () => resolve(req.result ? new Uint8Array(req.result) : null);
       req.onerror = () => reject(req.error);
     });
@@ -96,7 +111,7 @@ async function writeDbBytes(bytes: Uint8Array): Promise<void> {
   const idb = await openIdb();
   return new Promise((resolve, reject) => {
     const tx = idb.transaction(IDB_STORE, "readwrite");
-    const req = tx.objectStore(IDB_STORE).put(bytes, IDB_KEY);
+    const req = tx.objectStore(IDB_STORE).put(bytes, currentDbKey());
     req.onsuccess = () => resolve();
     req.onerror = () => reject(req.error);
   });
@@ -325,7 +340,11 @@ export async function getDb(): Promise<Database> {
 
       const countRes = queryObjects<{ cnt: number }>(db, "SELECT COUNT(*) AS cnt FROM settings");
       if (!countRes[0] || Number(countRes[0].cnt) === 0) {
-        seedDemoData(db);
+        db.run(
+          `INSERT OR REPLACE INTO settings
+            (id, daily_capacity_hours, default_hourly_rate, currency_symbol, auto_move_in_progress, auto_stop_on_done)
+           VALUES (1, 6.0, 65.0, '$', 1, 1)`
+        );
         await writeDbBytes(db.export());
       }
 
@@ -690,6 +709,28 @@ export async function resetAllToDemoDb(): Promise<WorkspaceSnapshot> {
     PRAGMA foreign_keys = ON;
   `);
   seedDemoData(db);
+  await persist(db);
+  return loadSnapshot();
+}
+
+export async function clearAllDataDb(): Promise<WorkspaceSnapshot> {
+  const db = await getDb();
+  db.exec(`
+    PRAGMA foreign_keys = OFF;
+    DELETE FROM active_timer;
+    DELETE FROM focus_blocks;
+    DELETE FROM time_logs;
+    DELETE FROM subtasks;
+    DELETE FROM tasks;
+    DELETE FROM projects;
+    DELETE FROM settings;
+    PRAGMA foreign_keys = ON;
+  `);
+  db.run(
+    `INSERT OR REPLACE INTO settings
+      (id, daily_capacity_hours, default_hourly_rate, currency_symbol, auto_move_in_progress, auto_stop_on_done)
+     VALUES (1, 6.0, 65.0, '$', 1, 1)`
+  );
   await persist(db);
   return loadSnapshot();
 }
