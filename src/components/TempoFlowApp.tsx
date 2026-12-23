@@ -351,17 +351,14 @@ export default function TempoFlowApp() {
         <div className="space-y-6">
           {/* Brand */}
           <div className="flex items-center gap-2.5 px-1">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-base font-black text-white shadow-sm">
-              T
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-extrabold tracking-tight text-slate-900">TempoFlow</h1>
-                <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">
-                  SQL
-                </span>
-              </div>
-              <p className="truncate text-[10px] font-medium text-slate-400">{sessionUser.name} · Local SQL</p>
+            <img
+              src="/icons/icon-192.png"
+              alt="TempoFlow logo"
+              className="h-9 w-9 rounded-xl object-cover shadow-sm"
+            />
+            <div className="min-w-0">
+              <h1 className="text-base font-extrabold tracking-tight text-slate-900">TempoFlow</h1>
+              <p className="truncate text-[10px] font-medium text-slate-400">{sessionUser.name}</p>
             </div>
           </div>
 
@@ -456,15 +453,14 @@ export default function TempoFlowApp() {
         {/* Mobile Header (hidden on lg+) */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-sm font-black text-white">
-              T
-            </div>
-            <div>
+            <img
+              src="/icons/icon-192.png"
+              alt="TempoFlow logo"
+              className="h-8 w-8 rounded-xl object-cover shadow-sm"
+            />
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900">TempoFlow</h1>
-                <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-700">
-                  SQL
-                </span>
                 {isOffline && (
                   <span className="flex items-center gap-0.5 rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] font-bold text-amber-700">
                     <WifiOff className="h-2.5 w-2.5" />
@@ -472,7 +468,7 @@ export default function TempoFlowApp() {
                   </span>
                 )}
               </div>
-              <p className="truncate text-[10px] font-medium text-slate-400">{sessionUser.name} · Local SQLite</p>
+              <p className="truncate text-[10px] font-medium text-slate-400">{sessionUser.name}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">

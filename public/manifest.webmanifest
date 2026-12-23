@@ -1,7 +1,7 @@
 {
-  "name": "TempoFlow \u2014 Offline Freelancer SQL",
+  "name": "TempoFlow \u2014 Freelancer Project & Time Manager",
   "short_name": "TempoFlow",
-  "description": "Personal offline-first freelancer project, task, Kanban, timeline, and time manager powered by local SQLite.",
+  "description": "Manage client projects, Kanban tasks, 14-day timelines, focus blocks, and billable time logs in one place.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

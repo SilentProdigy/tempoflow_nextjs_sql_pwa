@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TempoFlow — Offline Freelancer SQL",
+  title: "TempoFlow — Freelancer Project & Time Manager",
   description:
-    "Personal offline-first freelancer project, task, Kanban, timeline, and time manager powered by local SQLite.",
+    "Manage client projects, Kanban tasks, 14-day timelines, focus blocks, and billable time logs in one place.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Database, Lock, ShieldCheck, UserPlus, LogIn } from "lucide-react";
+import { Lock, LogIn, Sparkles, UserPlus } from "lucide-react";
 import { SessionUser, loginLocalAccount, registerLocalAccount } from "@/lib/auth";
 
 interface AuthScreenProps {
@@ -45,17 +45,14 @@ export default function AuthScreen({ defaultMode, onAuthenticated }: AuthScreenP
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
         {/* Brand */}
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-black text-white shadow-sm">
-            T
-          </div>
+          <img
+            src="/icons/icon-192.png"
+            alt="TempoFlow logo"
+            className="h-12 w-12 rounded-2xl object-cover shadow-sm"
+          />
           <div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-xl font-extrabold tracking-tight text-slate-900">TempoFlow</h1>
-              <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                SQL
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">Offline Freelancer Workspace</p>
+            <h1 className="text-xl font-extrabold tracking-tight text-slate-900">TempoFlow</h1>
+            <p className="text-xs text-slate-500">Freelancer Project &amp; Time Manager</p>
           </div>
         </div>
 
@@ -164,22 +161,19 @@ export default function AuthScreen({ defaultMode, onAuthenticated }: AuthScreenP
             {busy
               ? "Please wait..."
               : mode === "register"
-              ? "Create Empty Local Workspace"
-              : "Unlock Workspace"}
+              ? "Create Workspace"
+              : "Sign In"}
           </button>
         </form>
 
-        <div className="mt-5 space-y-1.5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-[11px] text-slate-600">
-          <p className="flex items-center gap-1.5 font-semibold text-slate-700">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            100% Local &amp; Offline Authentication
+        <div className="mt-5 space-y-1.5 rounded-xl border border-slate-100 bg-slate-50 p-3.5 text-[11px] text-slate-600">
+          <p className="flex items-center gap-1.5 font-semibold text-slate-800">
+            <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+            Manage projects, time &amp; bottlenecks in one place
           </p>
-          <p className="flex items-start gap-1.5">
-            <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
-            <span>
-              Passwords are salted &amp; hashed (PBKDF2) locally. Each account gets its own isolated
-              empty SQLite database stored only on this device.
-            </span>
+          <p className="leading-relaxed">
+            Organize client work with Kanban boards, 14-day timelines, focus blocks, manual time
+            tracking, and invoice-ready logs built for freelancers.
           </p>
         </div>
       </div>
